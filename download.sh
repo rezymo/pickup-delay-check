@@ -13,9 +13,13 @@ if [[ ! -f "$tlc" ]]; then
     curl -fL --retry 2 "https://d37ci6vzurychx.cloudfront.net/trip-data/$tlc" -o "$tmp/$tlc"
     mv "$tmp/$tlc" .
 fi
-if [[ ! -f requests.json ]]; then
-    curl -fL --retry 2 "$repo/-/archive/main/gecco26-competition-main.zip" -o "$tmp/repo.zip"
-    unzip -p "$tmp/repo.zip" '*/scenarios/track-1/scenario-1/scenario/requests.json' > "$tmp/requests.json"
-    mv "$tmp/requests.json" .
-fi
+for name in requests.json initial-fleet.json nodes.csv edges.csv; do
+    if [[ ! -f "$name" ]]; then
+        if [[ ! -f "$tmp/repo.zip" ]]; then
+            curl -fL --retry 2 "$repo/-/archive/main/gecco26-competition-main.zip" -o "$tmp/repo.zip"
+        fi
+        unzip -p "$tmp/repo.zip" "*/scenarios/track-1/scenario-1/*/$name" > "$tmp/$name"
+        mv "$tmp/$name" .
+    fi
+done
 sha256sum -c ../../checksums.txt

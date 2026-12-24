@@ -126,18 +126,6 @@ def bremen_offers():
     distances, parents = dijkstra(
         graph, indices=nodes.index.get_indexer(starts), return_predecessors=True
     )
-    # Static access check only: reset the eight starts for every passenger.
-    approach = distances[:, nodes.index.get_indexer(events.node)].min(axis=0) / 1000
-    radii = np.arange(0, np.ceil(max(approach[np.isfinite(approach)])) + 0.25, 0.25)
-    coverage = pd.DataFrame(
-        {
-            "radius_km": radii,
-            "requests": len(approach),
-            "reachable": np.isfinite(approach).sum(),
-            "within_radius": [sum(approach <= radius) for radius in radii],
-        }
-    )
-    coverage.to_csv(OUTPUT / "bremen_pickup_access.csv", index=False)
     rows = []
     for interval, group in events.groupby("bin"):
         hot = group.cell.mode().iloc[0]

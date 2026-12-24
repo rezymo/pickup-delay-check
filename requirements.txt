@@ -3,3 +3,4 @@ pyarrow>=14,<26
 pandas>=2.0,<3
 scipy>=1.10,<2
 matplotlib>=3.7,<4
+ipykernel>=6
